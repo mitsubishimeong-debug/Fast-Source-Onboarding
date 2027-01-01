@@ -32,7 +32,7 @@
   }
 
   function currentSection() {
-    var id = location.hash.replace("#/", "");
+    var id = location.hash.replace("#/", "").split("/")[0];
     return config.sections.filter(function (s) { return s.id === id; })[0] || config.sections[0];
   }
 
@@ -135,9 +135,11 @@
   function route() {
     var section = currentSection();
     renderNav(section);
+    document.body.classList.remove("tv");
     document.title = section.label + " | ECOTEC Training Portal";
     if (section.id === "dashboard") { renderDashboard(); }
     else if (section.id === "schedule") { ECOTEC.schedule.render(main, toast); }
+    else if (section.id === "presentation") { ECOTEC.presentation.render(main, toast); }
     else { renderPending(section); }
   }
 

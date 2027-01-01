@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit Presentation | ECOTEC</title>
+<link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/editor.css"></head>
+<body>
+<header class="topbar"><strong>ECOTEC: Edit Day 1 Presentation</strong><a class="btn" href="index.html#/presentation">Back to portal</a></header>
+<div class="ed">
+<aside><input id="search" placeholder="Search slides"><div class="tb"><button data-a="add">Add</button><button data-a="dup">Duplicate</button><button data-a="del" class="danger">Delete</button></div><ol id="list"></ol></aside>
+<main>
+<div class="tb"><button data-a="undo">Undo</button><button data-a="redo">Redo</button><button data-a="save" class="primary">Save</button><button data-a="cancel">Cancel changes</button><button data-a="preview">Preview / Full screen</button><button data-a="pptx">Export PPTX</button><button data-a="publish">Export for Publish</button><button data-a="import">Import</button><strong id="status"></strong></div>
+<div id="view"></div>
+<div class="tb"><button data-a="text">Add text</button><label>Upload / replace image<input type="file" id="file" accept="image/*"></label><button data-a="rm" class="danger">Remove element</button></div>
+<div id="props"></div>
+<input type="file" id="imp" accept=".js" hidden>
+</main></div>
+<script src="assets/js/config.js"></script><script src="assets/js/storage.js"></script><script src="assets/js/schedule.js"></script><script src="assets/js/day1.js"></script><script src="assets/data/day1-published.js"></script><script src="assets/js/render.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="assets/js/editor.js"></script>
+</body></html>

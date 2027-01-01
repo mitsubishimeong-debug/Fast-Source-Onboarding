@@ -41,7 +41,10 @@ ECOTEC.presentation = (function () {
   function flow() { return '<div class="flow"><b>Pass written exam</b><i>and</i><b>Pass practical exam</b><i>then</i><b>Qualified</b><i>then</i><b>May be endorsed for deployment</b></div>'; }
 
   function build(d) {
-    if (d === 1) { return ECOTEC.day1.build(); }
+    if (d === 1) {
+      if (!ECOTEC.published) { return ECOTEC.day1.build(); }
+      return ECOTEC.published.map(function (s) { return { t: s.t, title: s.title, edited: true, html: ECOTEC.render(s), note: s.note || "" }; });
+    }
     var out = [{ t: -1, title: "Day " + d, html: tag(VER) + "<p class='big'>" + DAYS[d-1][0] + "</p>" + ul(DAYS[d-1][1].map(function (x) { return x[0]; })), note: "Introduce the day and its topics." }];
     DAYS[d-1][1].forEach(function (x, t) {
       var title = x[0], r = ECOTEC.schedule.days[d-1][x[1]], kind = x[2], k = K[kind];
@@ -84,7 +87,8 @@ ECOTEC.presentation = (function () {
   function paint(i, p) {
     var s = slides[i], n = slides.length;
     q(".slide").classList.toggle("is-cover", !!s.cover);
-    q(".slide").innerHTML = "<header><span>ECOTEC DEVICES, INC.</span><span>Day " + day + (s.time ? " | " + s.time : "") + "</span></header><div class='body'><h2>" + esc(s.title) + "</h2>" + s.html + "</div>";
+    q(".slide").classList.toggle("is-edited", !!s.edited);
+    q(".slide").innerHTML = s.edited ? s.html : "<header><span>ECOTEC DEVICES, INC.</span><span>Day " + day + (s.time ? " | " + s.time : "") + "</span></header><div class='body'><h2>" + esc(s.title) + "</h2>" + s.html + "</div>";
     q(".count").textContent = (i + 1) + " / " + n;
     if (tv) { return; }
     q("progress").value = i + 1;
@@ -106,7 +110,7 @@ ECOTEC.presentation = (function () {
       return "<section class='card'><h2>Day " + (i + 1) + "</h2><p>" + d[0] + "</p><p class='muted'>" + done + " of " + d[1].length + " topics viewed</p><div class='actions'>" +
         "<a class='btn primary' href='#/presentation/" + (i + 1) + "'>" + (p.seen.length ? "Resume" : "Start") + "</a>" +
         (p.seen.length ? "<button type='button' data-restart='" + (i + 1) + "'>Restart</button>" : "") + "</div></section>";
-    }).join("") + "</div><p class='muted'>Viewing progress is not qualification.</p>";
+    }).join("") + "</div><p class='muted'>Viewing progress is not qualification.</p><a class='btn' href='editor.html'>Edit Presentation (Day 1)</a>";
   }
 
   function full() {

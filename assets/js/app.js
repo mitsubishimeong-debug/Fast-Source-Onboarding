@@ -70,7 +70,8 @@
           return '<button type="button" data-day="' + d.day + '" aria-pressed="' + (d.day === selected.day) + '">' +
             "<strong>Day " + d.day + "</strong><span>" + (d.day === selected.day ? "Selected" : "Select") + "</span></button>";
         }).join("") +
-      '</div><p class="day-topic"><strong>Day ' + selected.day + ":</strong> " + esc(selected.title) + "</p></section>" +
+      '</div><p class="day-topic"><strong>Day ' + selected.day + ":</strong> " + ECOTEC.schedule.summary(selected.day) +
+        ' <a href="#/schedule">Open schedule</a></p></section>' +
       '<div class="grid">' +
         '<section class="card"><h2>Session setup</h2>' +
           '<span class="status ' + (saved ? "ok" : "wait") + '">' + (saved ? "Session saved" : "No session saved") + "</span>" +
@@ -135,7 +136,9 @@
     var section = currentSection();
     renderNav(section);
     document.title = section.label + " | ECOTEC Training Portal";
-    if (section.id === "dashboard") { renderDashboard(); } else { renderPending(section); }
+    if (section.id === "dashboard") { renderDashboard(); }
+    else if (section.id === "schedule") { ECOTEC.schedule.render(main, toast); }
+    else { renderPending(section); }
   }
 
   function setLargeText(on) {

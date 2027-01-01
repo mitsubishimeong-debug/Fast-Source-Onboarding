@@ -1,0 +1,51 @@
+/* Schedule screen and printing. Colors come from styles.css. */
+.sched-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sched-head h1 { margin: 0; }
+.sched-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.sched-days { margin-bottom: 14px; }
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 16px; margin-bottom: 10px; }
+.progress progress { flex: 1; min-width: 10rem; height: .8rem; accent-color: var(--green); }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: .82rem; }
+.counts span { border-radius: 99px; padding: 1px 10px; font-weight: 600; }
+.st-none { background: var(--bg); color: var(--muted); }
+.st-active { background: var(--amber-bg); color: var(--amber); }
+.st-done { background: #e2f3ea; color: var(--green); }
+.lunch { background: var(--amber-bg); color: var(--amber); border-radius: 8px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
+.sched { width: 100%; border-collapse: collapse; background: var(--white); box-shadow: var(--shadow); margin-bottom: 14px; font-size: 1.05rem; }
+.sched caption { display: none; }
+.sched th { background: var(--navy); color: var(--white); text-align: left; padding: 9px 12px; font-size: .85rem; }
+.sched td { border: 1px solid var(--line); padding: 9px 12px; vertical-align: top; }
+.sched ul { margin: 0; padding-left: 1.1rem; }
+.sched .time { font-weight: 700; color: var(--navy); white-space: nowrap; }
+.sched .row-active td:first-child { box-shadow: inset 5px 0 0 #d89200; }
+.sched .row-done td:first-child { box-shadow: inset 5px 0 0 var(--green); }
+.sched select { font: inherit; font-size: .88rem; font-weight: 600; padding: 6px 8px; border: 1px solid #c5cdd8; border-radius: 7px; }
+.flag { display: block; margin-top: 4px; font-size: .75rem; font-weight: 600; color: var(--red); }
+#allDays, .print-title { display: none; }
+@media (max-width: 900px) {
+  .sched, .sched tbody, .sched tr, .sched td { display: block; width: 100%; }
+  .sched thead { display: none; }
+  .sched tr { margin-bottom: 12px; }
+  .sched td::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--muted); }
+}
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, html.large { font-size: 12px; }
+  body { background: #fff; }
+  .topbar, nav, #toast, .sched-head, .sched-days, .progress { display: none !important; }
+  .layout { display: block; min-height: 0; }
+  main { padding: 0; max-width: none; }
+  .print-title { display: block; margin-bottom: 8px; font-size: 1.2rem; }
+  .sched { box-shadow: none; display: table; }
+  .sched thead { display: table-header-group; }
+  .sched tbody { display: table-row-group; }
+  .sched tr { display: table-row; break-inside: avoid; }
+  .sched td { display: table-cell; width: auto; }
+  .sched td::before { content: none; }
+  .sched caption { display: table-caption; text-align: left; font-weight: 700; padding: 4px 0; }
+  .sched select { appearance: none; border: 0; padding: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.print-all #screenTable { display: none; }
+  body.print-all #allDays { display: block; }
+  body.print-all #allDays .sched { break-inside: avoid; }
+}

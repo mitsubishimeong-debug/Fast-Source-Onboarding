@@ -6,6 +6,17 @@
   var nav = document.getElementById("nav");
   var toastTimer;
 
+  /* Sidebar icons (inline SVG paths, no external library) */
+  var icons = {
+    dashboard: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    schedule: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
+    presentation: "M3 4h18v12H3zM12 16v4M8 20h8",
+    parts: "M7 3h10v18H7zM11 18h2",
+    activities: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z",
+    exams: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
+    qualification: "M12 3a6 6 0 100 12 6 6 0 000-12zM9 14l-1 7 4-2 4 2-1-7"
+  };
+
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -28,7 +39,8 @@
   function renderNav(active) {
     nav.innerHTML = config.sections.map(function (s) {
       return '<a href="#/' + s.id + '"' + (s.id === active.id ? ' aria-current="page"' : "") + ">" +
-        esc(s.label) + (s.ready ? "" : "<small>Stage " + s.stage + "</small>") + "</a>";
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[s.id] + '"/></svg>' +
+        "<span>" + esc(s.label) + (s.ready ? "" : "<small>Stage " + s.stage + "</small>") + "</span></a>";
     }).join("");
   }
 
@@ -41,37 +53,46 @@
     return value === null ? '<span class="badge">Placeholder: not yet provided</span>' : esc(value);
   }
 
+  function examBox(title, label, value) {
+    return '<div class="exam"><strong>' + title + "</strong><small>" + label + "</small>" + passText(value) + "</div>";
+  }
+
   function renderDashboard() {
     var session = store.get("session", {});
     var day = store.get("currentDay", 1);
     var selected = config.days.filter(function (d) { return d.day === day; })[0] || config.days[0];
+    var saved = Boolean(session.batch || session.trainer || session.startDate);
 
     main.innerHTML =
       "<h1>Training Dashboard</h1>" +
-      '<section class="card" style="margin-bottom:16px"><h2>Training days</h2><div class="days">' +
+      '<section class="card days-card"><h2>Training days</h2><div class="days">' +
         config.days.map(function (d) {
           return '<button type="button" data-day="' + d.day + '" aria-pressed="' + (d.day === selected.day) + '">' +
             "<strong>Day " + d.day + "</strong><span>" + (d.day === selected.day ? "Selected" : "Select") + "</span></button>";
         }).join("") +
-      "</div><p><strong>Day " + selected.day + ":</strong> " + esc(selected.title) + "</p></section>" +
+      '</div><p class="day-topic"><strong>Day ' + selected.day + ":</strong> " + esc(selected.title) + "</p></section>" +
       '<div class="grid">' +
-        '<section class="card"><h2>Session setup</h2><form id="sessionForm">' +
+        '<section class="card"><h2>Session setup</h2>' +
+          '<span class="status ' + (saved ? "ok" : "wait") + '">' + (saved ? "Session saved" : "No session saved") + "</span>" +
+          '<form id="sessionForm">' +
           field("batch", "Batch name", session.batch) +
           field("trainer", "Trainer in charge", session.trainer) +
           field("startDate", "Start date", session.startDate, "date") +
           '<div class="actions"><button class="primary" type="submit">Save session</button>' +
-          '<button type="button" id="clearSession">Clear</button></div></form></section>' +
+          '<button class="danger" type="button" id="clearSession">Clear</button></div></form></section>' +
         '<section class="card"><h2>Qualification rule</h2>' +
           "<p>A trainee must pass <strong>both</strong> the written and the practical examination.</p>" +
-          "<p>Attendance and participation do not affect qualification.</p>" +
-          "<p>Written passing score: " + passText(config.passing.written) + "</p>" +
-          "<p>Practical passing criteria: " + passText(config.passing.practical) + "</p></section>" +
-        '<section class="card"><h2>TV setup (Windows)</h2><ol>' +
+          examBox("1. Written Examination", "Passing score", config.passing.written) +
+          '<div class="and">AND</div>' +
+          examBox("2. Practical Examination", "Passing criteria", config.passing.practical) +
+          '<div class="must">Both must be passed to qualify</div>' +
+          '<p class="muted">Attendance and participation do not affect qualification.</p></section>' +
+        '<section class="card"><h2>TV setup (Windows)</h2><ol class="steps">' +
           "<li>Connect the TV with an HDMI cable.</li>" +
-          "<li>Press <strong>Windows + P</strong> and choose <strong>Extend</strong>.</li>" +
-          "<li>Drag the browser window to the TV, or press <strong>Windows + Shift + Arrow</strong>.</li>" +
-          "<li>Select <strong>Full screen</strong>. Press <strong>Esc</strong> to exit.</li></ol>" +
-          '<p class="muted">Single screen: press Windows + P and choose Duplicate.</p></section>' +
+          "<li>Press <kbd>Windows + P</kbd> and choose <strong>Extend</strong>.</li>" +
+          "<li>Drag the browser window to the TV, or press <kbd>Windows + Shift + Arrow</kbd>.</li>" +
+          "<li>Select <strong>Full screen</strong>. Press <kbd>Esc</kbd> to exit.</li></ol>" +
+          '<p class="muted">Single screen: press <kbd>Windows + P</kbd> and choose <strong>Duplicate</strong>.</p></section>' +
       "</div>";
 
     Array.prototype.forEach.call(main.querySelectorAll("[data-day]"), function (button) {
@@ -91,6 +112,7 @@
         trainer: form.elements.trainer.value.trim(),
         startDate: form.elements.startDate.value
       });
+      if (ok) { renderDashboard(); }
       toast(ok ? "Session saved on this laptop." : "Could not save in this browser.");
     });
 
@@ -144,7 +166,7 @@
     main.focus();
   });
   document.addEventListener("fullscreenchange", function () {
-    document.getElementById("fullscreenBtn").textContent =
+    document.getElementById("fullscreenLabel").textContent =
       document.fullscreenElement ? "Exit full screen" : "Full screen";
   });
   window.addEventListener("hashchange", route);

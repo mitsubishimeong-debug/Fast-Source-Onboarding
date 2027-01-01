@@ -9,7 +9,7 @@ ECOTEC.config = {
   sections: [
     { id: "dashboard",     label: "Dashboard",     stage: 1, ready: true,  about: "Training overview and session setup." },
     { id: "schedule",      label: "Schedule",      stage: 2, ready: true, about: "Seven-day schedule and trainer controls." },
-    { id: "presentation",  label: "Presentation",  stage: 3, ready: false, about: "16:9 slides, speaker notes and TV presentation." },
+    { id: "presentation",  label: "Presentation",  stage: 3, ready: true, about: "16:9 slides, speaker notes and TV presentation." },
     { id: "parts",         label: "iPhone Parts",  stage: 4, ready: false, about: "iPhone 11 to 16 parts familiarization." },
     { id: "activities",    label: "Activities",    stage: 5, ready: false, about: "Games and brainstorming." },
     { id: "exams",         label: "Examinations",  stage: 6, ready: false, about: "Written and practical examination tools." },

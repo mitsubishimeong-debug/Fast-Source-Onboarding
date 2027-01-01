@@ -31,6 +31,8 @@ ECOTEC.presentation = (function () {
     ["Final Review, Certification and Deployment", [["Actual Checking of Examinations",0,"info"],["Final Review",0,"info"],["Certification and Certification ID",1,"flow"],["Deployment Requirements",2,"deploy"],["Who Can Be Deployed",2,"flow"]]]
   ];
 
+  DAYS[0][1] = ECOTEC.day1.sections;
+
   var VER = ["v","Verified schedule"], GEN = ["g","General explanation"], PH = ["p","Trainer content placeholder"];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -39,6 +41,7 @@ ECOTEC.presentation = (function () {
   function flow() { return '<div class="flow"><b>Pass written exam</b><i>and</i><b>Pass practical exam</b><i>then</i><b>Qualified</b><i>then</i><b>May be endorsed for deployment</b></div>'; }
 
   function build(d) {
+    if (d === 1) { return ECOTEC.day1.build(); }
     var out = [{ t: -1, title: "Day " + d, html: tag(VER) + "<p class='big'>" + DAYS[d-1][0] + "</p>" + ul(DAYS[d-1][1].map(function (x) { return x[0]; })), note: "Introduce the day and its topics." }];
     DAYS[d-1][1].forEach(function (x, t) {
       var title = x[0], r = ECOTEC.schedule.days[d-1][x[1]], kind = x[2], k = K[kind];
@@ -80,7 +83,8 @@ ECOTEC.presentation = (function () {
 
   function paint(i, p) {
     var s = slides[i], n = slides.length;
-    q(".slide").innerHTML = "<header><span>ECOTEC DEVICES, INC.</span><span>Day " + day + "</span></header><div class='body'><h2>" + esc(s.title) + "</h2>" + s.html + "</div>";
+    q(".slide").classList.toggle("is-cover", !!s.cover);
+    q(".slide").innerHTML = "<header><span>ECOTEC DEVICES, INC.</span><span>Day " + day + (s.time ? " | " + s.time : "") + "</span></header><div class='body'><h2>" + esc(s.title) + "</h2>" + s.html + "</div>";
     q(".count").textContent = (i + 1) + " / " + n;
     if (tv) { return; }
     q("progress").value = i + 1;

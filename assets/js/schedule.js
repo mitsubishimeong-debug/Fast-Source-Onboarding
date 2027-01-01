@@ -91,6 +91,22 @@ ECOTEC.schedule = (function () {
     return result;
   }
 
+  /* Lunch start per day, entered by the trainer. The document sets the length at 1 hour. */
+  function lunchTime(day) {
+    var data = ECOTEC.store.get("lunch", {});
+    var start = data && data[day];
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)) { return ""; }
+    var end = (Number(start.slice(0, 2)) + 1) % 24;
+    return start + " ~ " + (end < 10 ? "0" : "") + end + start.slice(2);
+  }
+
+  function saveLunch(day, start) {
+    var data = ECOTEC.store.get("lunch", {});
+    if (!data || typeof data !== "object") { data = {}; }
+    if (start) { data[day] = start; } else { delete data[day]; }
+    return ECOTEC.store.set("lunch", data);
+  }
+
   function summary(day) {
     var list = days[day - 1];
     var c = count(loadProgress(), day);
@@ -99,7 +115,8 @@ ECOTEC.schedule = (function () {
   }
 
   function table(day, progress, editable) {
-    return '<table class="sched"><caption>Day ' + day + "</caption><thead><tr><th>Time</th><th>Duration</th>" +
+    var lunch = lunchTime(day);
+    return '<table class="sched"><caption>Day ' + day + (lunch ? " | Lunch break: " + lunch : "") + "</caption><thead><tr><th>Time</th><th>Duration</th>" +
       "<th>Activities</th><th>Facilitator</th><th>Status</th></tr></thead><tbody>" +
       days[day - 1].map(function (r, i) {
         var state = statusOf(progress, day, r);
@@ -143,6 +160,11 @@ ECOTEC.schedule = (function () {
         '<progress max="' + c.total + '" value="' + c.done + '">' + percent + "%</progress>" +
         '<button type="button" class="danger" id="resetDay">Reset Day ' + day + "</button></section>" +
       '<p class="lunch">' + LUNCH + "</p>" +
+      '<form class="card progress" id="lunchForm"><label>Lunch start for Day ' + day +
+        '<input type="time" name="start" required value="' + lunchTime(day).slice(0, 5) + '"></label>' +
+        '<button type="submit" class="primary">Save lunch time</button>' +
+        '<button type="button" id="clearLunch">Clear</button>' +
+        "<strong>" + (lunchTime(day) ? "Lunch break: " + lunchTime(day) : "Lunch time not yet set") + "</strong></form>" +
       '<div id="screenTable">' + table(day, progress, true) + "</div>" +
       '<div id="allDays">' + days.map(function (list, i) { return table(i + 1, progress, false); }).join("") + "</div>" +
       '<p class="muted">Status is for progress tracking only. It does not qualify, certify or deploy anyone.</p>';
@@ -169,6 +191,18 @@ ECOTEC.schedule = (function () {
         save(data);
         main.querySelector('select[data-row="' + i + '"]').focus();
       });
+    });
+
+    main.querySelector("#lunchForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!saveLunch(day, event.target.elements.start.value)) { toast("Could not save in this browser."); return; }
+      render(main, toast);
+      toast("Lunch time saved for Day " + day + ".");
+    });
+
+    main.querySelector("#clearLunch").addEventListener("click", function () {
+      if (!saveLunch(day, "")) { toast("Could not save in this browser."); return; }
+      render(main, toast);
     });
 
     main.querySelector("#resetDay").addEventListener("click", function () {

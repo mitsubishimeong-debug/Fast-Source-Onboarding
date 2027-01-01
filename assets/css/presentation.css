@@ -1,0 +1,33 @@
+/* Stage 3. Colors come from styles.css. Slide text scales with the slide width. */
+.console { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 16px; align-items: start; }
+.stage { background: #000; }
+.frame { container-type: inline-size; width: 100%; }
+.slide { aspect-ratio: 16 / 9; display: flex; flex-direction: column; background: var(--white); color: var(--text); overflow: hidden; font-size: 2.1cqw; line-height: 1.35; }
+.slide header { display: flex; justify-content: space-between; background: var(--navy); color: var(--white); border-bottom: .5cqw solid var(--red); padding: 1cqw 4cqw; font-weight: 700; }
+.slide .body { flex: 1; min-height: 0; overflow: auto; padding: 2cqw 4cqw; }
+.slide h2 { font-size: 3.6cqw; border: 0; padding: 0; margin: 0; }
+.slide h3 { margin: 0 0 1cqw; font-size: 2.2cqw; color: var(--red); }
+.slide ul { margin: .5cqw 0 1cqw; padding-left: 3cqw; }
+.slide p { margin: 0 0 1cqw; }
+.slide .big { font-size: 2.8cqw; font-weight: 600; }
+.src { display: inline-block; font-size: 1.4cqw; font-weight: 700; padding: 0 1cqw; border-left: .6cqw solid; margin-bottom: .5cqw; }
+.src.v { color: var(--green); } .src.g { color: var(--navy); } .src.p { color: var(--amber); }
+.src + p, .src + ul, .src + div { clear: both; }
+.hold { border: .25cqw dashed var(--amber); background: var(--amber-bg); padding: 2cqw; text-align: center; }
+.flow { display: flex; align-items: stretch; gap: 1cqw; margin-top: 1cqw; text-align: center; }
+.flow b { flex: 1; border: .25cqw solid var(--navy); padding: 1cqw; font-size: 1.7cqw; }
+.flow i { align-self: center; font-size: 1.5cqw; }
+.bar { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 6px; background: var(--navy); color: var(--white); }
+.console progress { width: 100%; accent-color: var(--red); }
+.outline { list-style: none; padding: 0; margin: 0; max-height: 45vh; overflow: auto; }
+.outline button { width: 100%; text-align: left; font-size: .82rem; padding: 5px 8px; border: 0; }
+.outline button[aria-current] { background: var(--navy); color: var(--white); }
+textarea, select#topic { display: block; width: 100%; font: inherit; margin-top: 4px; }
+.stage:fullscreen, body.tv main:fullscreen { display: flex; flex-direction: column; justify-content: center; background: #000; }
+.stage:fullscreen .frame, body.tv .frame { width: min(100vw, (100vh - 60px) * 16 / 9); margin: auto; }
+body.tv .topbar, body.tv nav { display: none; }
+body.tv .layout { display: block; }
+body.tv main { max-width: none; padding: 0; min-height: 100vh; background: #000; display: flex; flex-direction: column; justify-content: center; }
+body.tv .stage { width: 100%; }
+body.tv main:fullscreen .bar { display: none; }
+@media (max-width: 1100px) { .console { grid-template-columns: 1fr; } }

@@ -31,3 +31,22 @@ body.tv main { max-width: none; padding: 0; min-height: 100vh; background: #000;
 body.tv .stage { width: 100%; }
 body.tv main:fullscreen .bar { display: none; }
 @media (max-width: 1100px) { .console { grid-template-columns: 1fr; } }
+/* Day 1 */
+.slide .cover { width: 100%; height: 100%; object-fit: contain; display: block; }
+.slide.is-cover .body { padding: 0; overflow: hidden; }
+.slide.is-cover header, .slide.is-cover h2 { display: none; }
+.slide .cards { display: flex; gap: 1.2cqw; font-size: 1.65cqw; line-height: 1.3; }
+.slide .cards section { flex: 1; background: var(--bg, #f4f6f9); border-top: .5cqw solid var(--navy); padding: 1cqw 1.2cqw; }
+.slide .cards h4 { margin: 0; font-size: 1.9cqw; color: var(--navy); }
+.slide .cards ul { padding-left: 2cqw; margin: .5cqw 0 0; }
+.slide .cards li { margin-bottom: .4cqw; }
+.slide .cards.steps section { border-top-color: var(--red); }
+.slide .cards.rows { flex-direction: column; gap: .6cqw; }
+.slide .cards.rows section { display: flex; gap: 1.5cqw; align-items: center; border-top: 0; border-left: .5cqw solid var(--navy); padding: .6cqw 1.2cqw; }
+.slide .cards.rows h4 { width: 18cqw; flex: none; }
+.slide .cards.rows ul { list-style: none; padding: 0; margin: 0; }
+.slide .cards.rows li { margin: 0; }
+.slide .key { font-weight: 700; color: var(--red); margin-top: 1cqw; }
+.slide .agenda { font-size: 2.4cqw; list-style: none; padding: 0; }
+.slide .agenda li { padding: .7cqw 0; border-bottom: 1px solid #dde2e9; }
+.slide .agenda b { display: inline-block; width: 19cqw; }

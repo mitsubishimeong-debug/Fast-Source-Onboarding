@@ -39,8 +39,13 @@
   function status(msg) { $("#status").textContent = msg || (dirty() ? "● Unsaved changes" : "✓ No unsaved changes"); }
   function commit() {
     var now = JSON.stringify(slides);
-    if (now !== last) { past.push(last); if (past.length > 60) { past.shift(); } future = []; last = now; }
+    if (now !== last) { past.push(last); if (past.length > 60) { past.shift(); } future = []; last = now; autosave(); return; }
     status();
+  }
+  var failed = false;
+  function autosave() {
+    failed = !ECOTEC.store.set("draft1", slides);
+    status(failed ? "SAVE FAILED: storage is full. Use Export for Publish as a backup." : "✓ Saved automatically");
   }
   function view() {
     $("#view").innerHTML = ECOTEC.render(slides[cur]);
@@ -106,7 +111,7 @@
   };
   function history(from, to) {
     if (!from.length) { return; }
-    to.push(last); last = from.pop(); slides = JSON.parse(last); cur = Math.min(cur, slides.length - 1); sel = -1; all();
+    to.push(last); last = from.pop(); slides = JSON.parse(last); cur = Math.min(cur, slides.length - 1); sel = -1; all(); autosave();
   }
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-a]"); if (!b) { return; }
@@ -185,6 +190,6 @@
     if (step) { ev.preventDefault(); cur = Math.max(0, Math.min(slides.length - 1, cur + step)); sel = -1; view(); }
   });
   document.addEventListener("fullscreenchange", all);
-  window.addEventListener("beforeunload", function (ev) { if (dirty()) { ev.preventDefault(); ev.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (ev) { if (failed) { ev.preventDefault(); ev.returnValue = ""; } });
   all();
 })();

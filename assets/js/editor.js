@@ -1,6 +1,11 @@
 (function () {
   "use strict";
   function $(q) { return document.querySelector(q); }
+  var DAY = Number(new URLSearchParams(location.search).get("day")) || 1;
+  if (DAY < 1 || DAY > 7) { DAY = 1; }
+  var KEY = "draft" + DAY, PUB = DAY === 1 ? "published" : "published" + DAY;
+  $("#day").value = DAY;
+  $("#day").addEventListener("change", function () { location.search = "?day=" + this.value; });
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function uid() { return "s" + Math.random().toString(36).slice(2, 9); }
   function T(text, x, y, w, h, size, bold, color) { return { type: "text", text: text, x: x, y: y, w: w, h: h, size: size, bold: !!bold, color: color || "#17212f", align: "left" }; }
@@ -32,7 +37,7 @@
       hold("Training Assessment", 4, "[Placeholder: approved assessment instructions]"), by("Shift Start"), by("One Point Lesson"), by("Technician Pre-Job")]);
   }
 
-  var saved = ECOTEC.store.get("draft1", null) || ECOTEC.published || seed();
+  var saved = ECOTEC.store.get(KEY, null) || ECOTEC[PUB] || (DAY === 1 ? seed() : [slide("Day " + DAY + ": import your PowerPoint", -1)]);
   var slides = copy(saved), cur = 0, sel = -1, past = [], future = [], last = JSON.stringify(slides);
 
   function dirty() { return JSON.stringify(slides) !== JSON.stringify(saved); }
@@ -44,7 +49,7 @@
   }
   var failed = false;
   function autosave() {
-    failed = !ECOTEC.store.set("draft1", slides);
+    failed = !ECOTEC.store.set(KEY, slides);
     status(failed ? "SAVE FAILED: storage is full. Use Export for Publish as a backup." : "✓ Saved automatically");
   }
   function view() {
@@ -121,17 +126,30 @@
     else if (a === "redo") { history(future, past); }
     else if (a === "text") { add(T("New text", 10, 40, 60, 10, 2.4)); }
     else if (a === "save") {
-      if (ECOTEC.store.set("draft1", slides)) { saved = copy(slides); status(); } else { status("SAVE FAILED: storage is full. Use Export for Publish as a backup."); }
+      if (ECOTEC.store.set(KEY, slides)) { saved = copy(slides); status(); } else { status("SAVE FAILED: storage is full. Use Export for Publish as a backup."); }
     }
     else if (a === "preview") { sel = -1; view(); $("#view").requestFullscreen(); }
     else if (a === "pptx") { pptx(); }
-    else if (a === "publish") { download("day1-published.js", "window.ECOTEC = window.ECOTEC || {};\nECOTEC.published = " + JSON.stringify(slides) + ";\n"); }
+    else if (a === "publish") { download("day" + DAY + "-published.js", "window.ECOTEC = window.ECOTEC || {};\nECOTEC." + PUB + " = " + JSON.stringify(slides) + ";\n"); }
     else if (a === "import") { $("#imp").click(); }
   });
   $("#imp").addEventListener("change", function () {
-    this.files[0].text().then(function (t) {
+    var file = this.files[0], input = this;
+    if (!file) { return; }
+    if (/\.pptx$/i.test(file.name)) {
+      if (!confirm("Replace all Day " + DAY + " slides with " + file.name + "?")) { input.value = ""; return; }
+      status("Importing PowerPoint...");
+      ECOTEC.importPptx(file).then(function (res) {
+        if (!res.slides.length) { throw 0; }
+        slides = res.slides; cur = 0; sel = -1; commit(); all();
+        if (!failed) { status("✓ Imported " + slides.length + " slides" + (res.skipped ? " (" + res.skipped + " item(s) not supported)" : "")); }
+        input.value = "";
+      }).catch(function () { status("That PowerPoint could not be read."); input.value = ""; });
+      return;
+    }
+    file.text().then(function (t) {
       try {
-        var data = JSON.parse(t.split("ECOTEC.published = ")[1].trim().replace(/;$/, ""));
+        var data = JSON.parse(t.split("ECOTEC." + PUB + " = ")[1].trim().replace(/;$/, ""));
         if (!data.length) { throw 0; }
         slides = data; cur = 0; sel = -1; commit(); all();
       } catch (e) { status("That file could not be read."); }

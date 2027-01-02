@@ -133,18 +133,26 @@
     else if (a === "publish") { download("day" + DAY + "-published.js", "window.ECOTEC = window.ECOTEC || {};\nECOTEC." + PUB + " = " + JSON.stringify(slides) + ";\n"); }
     else if (a === "import") { $("#imp").click(); }
   });
+  $("#imp").multiple = true;
   $("#imp").addEventListener("change", function () {
-    var file = this.files[0], input = this;
+    var input = this, files = Array.from(this.files).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    var file = files[0];
     if (!file) { return; }
     if (/\.pptx$/i.test(file.name)) {
-      if (!confirm("Replace all Day " + DAY + " slides with " + file.name + "?")) { input.value = ""; return; }
+      var added = [], skipped = 0, bad = [];
       status("Importing PowerPoint...");
-      ECOTEC.importPptx(file).then(function (res) {
-        if (!res.slides.length) { throw 0; }
-        slides = res.slides; cur = 0; sel = -1; commit(); all();
-        if (!failed) { status("✓ Imported " + slides.length + " slides" + (res.skipped ? " (" + res.skipped + " item(s) not supported)" : "")); }
+      files.reduce(function (chain, f) {
+        return chain.then(function () { return ECOTEC.importPptx(f); }).then(function (res) {
+          added = added.concat(res.slides.map(function (s) { s.id = uid(); return s; })); skipped += res.skipped;
+        }).catch(function () { bad.push(f.name); });
+      }, Promise.resolve()).then(function () {
         input.value = "";
-      }).catch(function () { status("That PowerPoint could not be read."); input.value = ""; });
+        if (!added.length) { status("Could not read: " + bad.join(", ")); return; }
+        var empty = slides.length === 1 && slides[0].title === "Day " + DAY + ": import your PowerPoint";
+        var start = empty ? 0 : slides.length;
+        slides = (empty ? [] : slides).concat(added); cur = start; sel = -1; commit(); all();
+        if (!failed) { status("✓ Added " + added.length + " slides. Total: " + slides.length + (skipped ? " (" + skipped + " item(s) not supported)" : "") + (bad.length ? ". Could not read: " + bad.join(", ") : "")); }
+      });
       return;
     }
     file.text().then(function (t) {

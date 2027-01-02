@@ -187,11 +187,15 @@ ECOTEC.presentation = (function () {
 
   window.addEventListener("storage", function (e) {
     if (active() && e.key === ECOTEC.config.storagePrefix + "draft" + day) {
-      slides = build(day);
-      var p = rec(load(), day);
-      p.i = Math.min(p.i, slides.length - 1);
-      if (!tv) { q("progress").max = slides.length; }
-      paint(p.i, p);
+      var n = day;
+      ECOTEC.store.reload("draft" + n).then(function () {
+        if (!active() || day !== n) { return; }
+        slides = build(n);
+        var p = rec(load(), n);
+        p.i = Math.min(p.i, slides.length - 1);
+        if (!tv) { q("progress").max = slides.length; }
+        paint(p.i, p);
+      });
       return;
     }
     if (active() && e.key === ECOTEC.config.storagePrefix + "presentation") { sync(); }

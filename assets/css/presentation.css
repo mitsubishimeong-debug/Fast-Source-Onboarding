@@ -50,3 +50,7 @@ body.tv main:fullscreen .bar { display: none; }
 .slide .agenda { font-size: 2.4cqw; list-style: none; padding: 0; }
 .slide .agenda li { padding: .7cqw 0; border-bottom: 1px solid #dde2e9; }
 .slide .agenda b { display: inline-block; width: 19cqw; }
+/* Logos on every presentation slide, top right */
+.frame { position: relative; }
+.frame::after { content: ""; position: absolute; top: 1.2%; right: 1%; width: 25%; aspect-ratio: 25 / 4; border-radius: 6px; pointer-events: none;
+  background: url("../logo-ecotec.png") 3% 50% / 50% auto no-repeat, url("../logo-fastsource.png") 98% 50% / auto 90% no-repeat, #fff; }

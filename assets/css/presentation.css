@@ -54,3 +54,7 @@ body.tv main:fullscreen .bar { display: none; }
 .frame { position: relative; }
 .frame::after { content: ""; position: absolute; top: 1.2%; right: 1%; width: 25%; aspect-ratio: 25 / 4; border-radius: 6px; pointer-events: none;
   background: url("../logo-ecotec.png") 3% 50% / 50% auto no-repeat, url("../logo-fastsource.png") 98% 50% / auto 90% no-repeat, #fff; }
+/* The logo replaces the company name text, so ECOTEC is not shown twice */
+.frame .chead, .frame .slide header span:first-child { color: transparent; }
+/* The Day 1 cover picture already has an ECOTEC logo: add only Fast Source there */
+.frame:has(img[src$="day1-cover.jpg"])::after { width: 13%; aspect-ratio: 13 / 4; background: url("../logo-fastsource.png") 50% 50% / auto 90% no-repeat, #fff; }

@@ -1,4 +1,4 @@
-(function () {
+ECOTEC.ready.then(function () {
   "use strict";
   function $(q) { return document.querySelector(q); }
   var DAY = Number(new URLSearchParams(location.search).get("day")) || 1;
@@ -112,6 +112,7 @@
     dup: function () { var c = copy(slides[cur]); c.id = uid(); slides.splice(++cur, 0, c); },
     del: function () { if (slides.length > 1 && confirm("Delete this slide?")) { slides.splice(cur, 1); cur = Math.min(cur, slides.length - 1); sel = -1; } },
     rm: function () { if (sel >= 0) { slides[cur].els.splice(sel, 1); sel = -1; } },
+    clear: function () { if (confirm("Delete ALL Day " + DAY + " slides?")) { slides = [slide("Day " + DAY + ": import your PowerPoint", -1)]; cur = 0; sel = -1; } },
     cancel: function () { if (confirm("Discard all changes since the last save?")) { slides = copy(saved); cur = 0; sel = -1; } }
   };
   function history(from, to) {
@@ -133,16 +134,26 @@
     else if (a === "publish") { download("day" + DAY + "-published.js", "window.ECOTEC = window.ECOTEC || {};\nECOTEC." + PUB + " = " + JSON.stringify(slides) + ";\n"); }
     else if (a === "import") { $("#imp").click(); }
   });
+  /* One exported slide picture becomes one full slide, so it looks exactly like PowerPoint. */
+  function pictureSlide(f) {
+    return createImageBitmap(f).then(function (img) {
+      var k = Math.min(1, 1600 / img.width), c = document.createElement("canvas");
+      c.width = img.width * k; c.height = img.height * k;
+      var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return { skipped: 0, slides: [{ id: uid(), title: f.name.replace(/\.\w+$/, ""), t: -1, note: "", full: true, bg: "#000", els: [{ type: "image", src: c.toDataURL("image/jpeg", 0.9), x: 0, y: 0, w: 100, h: 100 }] }] };
+    });
+  }
   $("#imp").multiple = true;
   $("#imp").addEventListener("change", function () {
     var input = this, files = Array.from(this.files).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
     var file = files[0];
     if (!file) { return; }
-    if (/\.pptx$/i.test(file.name)) {
+    var isPicture = /\.(png|jpe?g)$/i.test(file.name);
+    if (isPicture || /\.pptx$/i.test(file.name)) {
       var added = [], skipped = 0, bad = [];
-      status("Importing PowerPoint...");
+      status("Importing...");
       files.reduce(function (chain, f) {
-        return chain.then(function () { return ECOTEC.importPptx(f); }).then(function (res) {
+        return chain.then(function () { return isPicture ? pictureSlide(f) : ECOTEC.importPptx(f); }).then(function (res) {
           added = added.concat(res.slides.map(function (s) { s.id = uid(); return s; })); skipped += res.skipped;
         }).catch(function () { bad.push(f.name); });
       }, Promise.resolve()).then(function () {
@@ -218,4 +229,8 @@
   document.addEventListener("fullscreenchange", all);
   window.addEventListener("beforeunload", function (ev) { if (failed) { ev.preventDefault(); ev.returnValue = ""; } });
   all();
-})();
+  window.addEventListener("ecotec-savefail", function () { failed = true; status("SAVE FAILED: storage is full. Use Export for Publish now."); });
+  $("#imp").accept = ".pptx,.js,.png,.jpg,.jpeg";
+  $("[data-a='import']").textContent = "Import PowerPoint / Pictures";
+  $("[data-a='del']").insertAdjacentHTML("afterend", "<button data-a='clear' class='danger'>Delete all</button>");
+});

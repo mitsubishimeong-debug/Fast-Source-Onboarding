@@ -40,12 +40,14 @@ ECOTEC.presentation = (function () {
   function ul(a) { return "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
   function flow() { return '<div class="flow"><b>Pass written exam</b><i>and</i><b>Pass practical exam</b><i>then</i><b>Qualified</b><i>then</i><b>May be endorsed for deployment</b></div>'; }
 
+  function custom(d) { return ECOTEC.render && (ECOTEC.store.get("draft" + d, null) || ECOTEC[d === 1 ? "published" : "published" + d]); }
+
   function build(d) {
-    if (d === 1) {
-      var deck = ECOTEC.store.get("draft1", null) || ECOTEC.published;
-      if (!deck || !ECOTEC.render) { return ECOTEC.day1.build(); }
+    var deck = custom(d);
+    if (deck) {
       return deck.map(function (s) { return { t: s.t, title: s.title, edited: true, html: ECOTEC.render(s), note: s.note || "" }; });
     }
+    if (d === 1) { return ECOTEC.day1.build(); }
     var out = [{ t: -1, title: "Day " + d, html: tag(VER) + "<p class='big'>" + DAYS[d-1][0] + "</p>" + ul(DAYS[d-1][1].map(function (x) { return x[0]; })), note: "Introduce the day and its topics." }];
     DAYS[d-1][1].forEach(function (x, t) {
       var title = x[0], r = ECOTEC.schedule.days[d-1][x[1]], kind = x[2], k = K[kind];
@@ -108,10 +110,10 @@ ECOTEC.presentation = (function () {
     root.innerHTML = "<h1>Training Presentations</h1><div class='grid'>" + DAYS.map(function (d, i) {
       var p = rec(s, i + 1), all = build(i + 1);
       var done = d[1].filter(function (x, t) { return all.every(function (sl, j) { return sl.t !== t || p.seen.indexOf(j) > -1; }); }).length;
-      return "<section class='card'><h2>Day " + (i + 1) + "</h2><p>" + d[0] + "</p><p class='muted'>" + done + " of " + d[1].length + " topics viewed</p><div class='actions'>" +
+      return "<section class='card'><h2>Day " + (i + 1) + "</h2><p>" + d[0] + "</p><p class='muted'>" + (custom(i + 1) ? p.seen.filter(function (j) { return j < all.length; }).length + " of " + all.length + " slides viewed" : done + " of " + d[1].length + " topics viewed") + "</p><div class='actions'>" +
         "<a class='btn primary' href='#/presentation/" + (i + 1) + "'>" + (p.seen.length ? "Resume" : "Start") + "</a>" +
         (p.seen.length ? "<button type='button' data-restart='" + (i + 1) + "'>Restart</button>" : "") + "</div></section>";
-    }).join("") + "</div><p class='muted'>Viewing progress is not qualification.</p><a class='btn' href='editor.html'>Edit Presentation (Day 1)</a>";
+    }).join("") + "</div><p class='muted'>Viewing progress is not qualification.</p><a class='btn' href='editor.html'>Edit / Import Presentation (Day 1 to 7)</a>";
   }
 
   function full() {
@@ -184,9 +186,9 @@ ECOTEC.presentation = (function () {
   });
 
   window.addEventListener("storage", function (e) {
-    if (active() && day === 1 && e.key === ECOTEC.config.storagePrefix + "draft1") {
-      slides = build(1);
-      var p = rec(load(), 1);
+    if (active() && e.key === ECOTEC.config.storagePrefix + "draft" + day) {
+      slides = build(day);
+      var p = rec(load(), day);
       p.i = Math.min(p.i, slides.length - 1);
       if (!tv) { q("progress").max = slides.length; }
       paint(p.i, p);

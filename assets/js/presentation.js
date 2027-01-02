@@ -42,8 +42,9 @@ ECOTEC.presentation = (function () {
 
   function build(d) {
     if (d === 1) {
-      if (!ECOTEC.published) { return ECOTEC.day1.build(); }
-      return ECOTEC.published.map(function (s) { return { t: s.t, title: s.title, edited: true, html: ECOTEC.render(s), note: s.note || "" }; });
+      var deck = ECOTEC.store.get("draft1", null) || ECOTEC.published;
+      if (!deck || !ECOTEC.render) { return ECOTEC.day1.build(); }
+      return deck.map(function (s) { return { t: s.t, title: s.title, edited: true, html: ECOTEC.render(s), note: s.note || "" }; });
     }
     var out = [{ t: -1, title: "Day " + d, html: tag(VER) + "<p class='big'>" + DAYS[d-1][0] + "</p>" + ul(DAYS[d-1][1].map(function (x) { return x[0]; })), note: "Introduce the day and its topics." }];
     DAYS[d-1][1].forEach(function (x, t) {
@@ -183,6 +184,14 @@ ECOTEC.presentation = (function () {
   });
 
   window.addEventListener("storage", function (e) {
+    if (active() && day === 1 && e.key === ECOTEC.config.storagePrefix + "draft1") {
+      slides = build(1);
+      var p = rec(load(), 1);
+      p.i = Math.min(p.i, slides.length - 1);
+      if (!tv) { q("progress").max = slides.length; }
+      paint(p.i, p);
+      return;
+    }
     if (active() && e.key === ECOTEC.config.storagePrefix + "presentation") { sync(); }
   });
 
